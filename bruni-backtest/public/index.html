@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bruni Backtest — Data Workspace</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#101722;color:#e8eef7}
+body{max-width:850px;margin:0 auto;padding:22px}h1{font-size:1.55rem}p{color:#aebdd0;line-height:1.5}
+.panel{background:#1a2635;border:1px solid #304157;border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;margin:10px 0 6px;color:#b9c9dc}select,input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #40536a;background:#111b28;color:#edf4ff}
+button{background:#355d91;border:0;font-weight:650;cursor:pointer;margin-top:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#d7e4f5}
+.status{font-weight:700}
+</style>
+</head>
+<body>
+<h1>Bruni Backtest — Historical Data Workspace</h1>
+<p>Initial scope: AUD/CAD · 15-minute candles · historical price behaviour after full consumption. This page currently retrieves OHLC data only; it does not yet label full-consumption events or calculate strategy statistics.</p>
+<div class="panel">
+<div id="status" class="status">Checking service…</div>
+<label for="pair">Forex pair</label><select id="pair"><option>AUD/CAD</option></select>
+<label for="count">Number of candles (max 5,000 per request)</label><select id="count"><option value="1000">1,000</option><option value="3000">3,000</option><option value="5000" selected>5,000</option></select>
+<button id="fetch">Fetch historical candles</button>
+<pre id="result">No data requested yet.</pre>
+</div>
+<script>
+const statusEl=document.querySelector('#status'), resultEl=document.querySelector('#result');
+fetch('/api/status').then(r=>r.json()).then(s=>{statusEl.textContent=s.api_key_configured?'Service ready — Twelve Data key configured':'Service online — Twelve Data key still needs configuration';}).catch(()=>statusEl.textContent='Could not read service status.');
+document.querySelector('#fetch').addEventListener('click',async()=>{resultEl.textContent='Fetching…';try{const r=await fetch('/api/candles?symbol='+encodeURIComponent(document.querySelector('#pair').value)+'&interval=15min&outputsize='+document.querySelector('#count').value);const data=await r.json();if(!r.ok)throw new Error(data.error||'Request failed');resultEl.textContent='Fetched '+data.count+' candles for '+data.symbol+' ('+data.interval+', UTC).\nFirst candle: '+JSON.stringify(data.candles[0])+'\nLast candle: '+JSON.stringify(data.candles[data.candles.length-1])+'\n\nData retrieval succeeded. Next step is defining and validating the full-consumption event rule before measuring win rate/expectancy.';}catch(e){resultEl.textContent='Error: '+e.message;}});
+</script>
+</body></html>
