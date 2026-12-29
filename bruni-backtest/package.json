@@ -1,0 +1,13 @@
+{
+  "name": "bruni-backtest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone historical data exploration for the Bruni full-consumption forex strategy",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
